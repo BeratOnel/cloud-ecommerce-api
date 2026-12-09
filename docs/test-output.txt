@@ -1,0 +1,46 @@
+﻿
+> cloud-ecommerce-api@1.0.0 test
+> node --test
+
+▶ HTTP API
+  ✔ returns 422 with field details for invalid input (2.3707ms)
+  ✔ returns 400 for malformed JSON and invalid ids (2.9978ms)
+  ✔ returns 404 for unknown products and routes (1.9684ms)
+  ✔ protects write endpoints from anonymous and non-admin users (4.0907ms)
+  ✔ supports full product CRUD for admins (4.0903ms)
+  ✔ runs a complete order scenario (5.0818ms)
+✔ HTTP API (325.2206ms)
+▶ orderService
+  ✔ calculates the total rounded to two decimals (0.9468ms)
+  ✔ places an order, computes the total and decreases stock (0.4332ms)
+  ✔ merges duplicate product lines before checking stock (0.4257ms)
+  ✔ rejects an order for a product that does not exist (0.8014ms)
+  ✔ forbids a customer from reading another customer order (0.2449ms)
+  ✔ restores stock when an order is cancelled (0.2384ms)
+  ✔ does not allow customers to mark orders as paid (0.1577ms)
+  ✔ rejects invalid status transitions (0.1326ms)
+  ✔ deletes a pending order and restores its stock (0.1766ms)
+  ✔ lists only own orders for customers and all orders for admins (0.191ms)
+✔ orderService (4.9584ms)
+▶ productService
+  ✔ normalizes product data on create (1.0249ms)
+  ✔ uses the default category when none is given (0.1237ms)
+  ✔ throws 404 for a missing product (0.3491ms)
+  ✔ refuses to delete a product that is part of an order (0.2087ms)
+  ✔ deletes an unreferenced product (0.1902ms)
+✔ productService (3.2923ms)
+▶ validators
+  ✔ accepts a valid registration (0.9083ms)
+  ✔ reports every invalid registration field (0.1467ms)
+  ✔ rejects negative prices and fractional stock (0.162ms)
+  ✔ requires a non-empty list of order items with positive integers (0.2092ms)
+  ✔ accepts only known order statuses (0.1053ms)
+✔ validators (2.4333ms)
+ℹ tests 26
+ℹ suites 4
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 589.0623

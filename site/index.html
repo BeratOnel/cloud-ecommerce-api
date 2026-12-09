@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud E-commerce REST API</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --text: #1d2433;
+      --muted: #5b6478;
+      --accent: #ff9900;
+      --accent-dark: #232f3e;
+      --border: #e3e6ee;
+      --get: #1a7f37;
+      --post: #0b5cad;
+      --put: #9a6700;
+      --delete: #c62828;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: var(--accent-dark);
+      color: #fff;
+      padding: 56px 16px 48px;
+    }
+    .container { max-width: 1000px; margin: 0 auto; padding: 0 16px; }
+    header h1 { margin: 0 0 8px; font-size: 2.2rem; }
+    header p { margin: 0; color: #d5dbe6; max-width: 680px; }
+    .badges { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+    .actions { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px; }
+    .button {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .button.primary { background: var(--accent); color: var(--accent-dark); }
+    .button.secondary { border: 1px solid #fff; color: #fff; }
+    main { padding: 40px 0 64px; }
+    section { margin-bottom: 40px; }
+    h2 { font-size: 1.4rem; border-bottom: 2px solid var(--accent); display: inline-block; padding-bottom: 4px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; min-width: 640px; }
+    th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+    th { background: #eef1f7; }
+    tr:last-child td { border-bottom: none; }
+    code, pre { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+    td code { background: #f1f3f8; padding: 2px 6px; border-radius: 4px; }
+    .method { font-weight: 700; font-size: 0.8rem; padding: 3px 8px; border-radius: 4px; color: #fff; }
+    .GET { background: var(--get); }
+    .POST { background: var(--post); }
+    .PUT { background: var(--put); }
+    .DELETE { background: var(--delete); }
+    pre {
+      background: #1e2533;
+      color: #e6e9ef;
+      padding: 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+    }
+    ol li { margin-bottom: 6px; }
+    .arch {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+    .arch span {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 14px;
+    }
+    .arch b { color: var(--accent); }
+    footer { text-align: center; color: var(--muted); font-size: 0.9rem; padding: 24px 16px; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Cloud E-commerce REST API</h1>
+      <p>A simple product catalogue with orders, built as a cloud-ready REST service. Customers register, log in, browse products and place orders; administrators manage the catalogue and order statuses.</p>
+      <div class="badges">
+        <span class="badge">Node.js</span>
+        <span class="badge">Express</span>
+        <span class="badge">SQLite</span>
+        <span class="badge">JWT Auth</span>
+        <span class="badge">OpenAPI / Swagger</span>
+        <span class="badge">Docker</span>
+        <span class="badge">AWS S3</span>
+      </div>
+      <div class="actions">
+        <a class="button primary" id="repo-link" href="https://github.com/BeratOnel/cloud-ecommerce-api">View source on GitHub</a>
+        <a class="button secondary" href="#run">How to run</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <h2>What it does</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Product catalogue</h3>
+          <p>Full CRUD for products with price, stock and category. Filtering by category and text search.</p>
+        </div>
+        <div class="card">
+          <h3>Orders</h3>
+          <p>Orders reserve stock in a transaction, totals are calculated on the server, cancelling restores stock.</p>
+        </div>
+        <div class="card">
+          <h3>Authentication</h3>
+          <p>Register and log in to receive a JWT. Orders require login; catalogue changes require the admin role.</p>
+        </div>
+        <div class="card">
+          <h3>Proper errors</h3>
+          <p>Validated input with field-level messages and consistent JSON errors: 400, 401, 403, 404, 409, 422.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Architecture</h2>
+      <p class="arch">
+        <span>Routes</span><b>&rarr;</b><span>Controllers</span><b>&rarr;</b><span>Services</span><b>&rarr;</b><span>Repositories</span><b>&rarr;</b><span>SQLite</span>
+      </p>
+      <p>Controllers only translate HTTP to service calls. All business rules (stock checks, totals, status transitions, ownership) live in the service layer and are covered by unit tests. Secrets such as <code>JWT_SECRET</code> and the admin password come from environment variables, and a global error handler turns every error into a consistent JSON response.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Entity</th><th>Fields</th><th>Relation</th></tr></thead>
+          <tbody>
+            <tr><td>User</td><td>id, name, email, password hash, role</td><td>has many orders</td></tr>
+            <tr><td>Product</td><td>id, name, description, price, stock, category</td><td>appears in many order items</td></tr>
+            <tr><td>Order</td><td>id, user, status, total</td><td>belongs to a user, has many items</td></tr>
+            <tr><td>OrderItem</td><td>order, product, quantity, unit price</td><td>links orders and products</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Endpoints</h2>
+      <p>All paths are prefixed with <code>/api</code>. Protected endpoints require <code>Authorization: Bearer &lt;token&gt;</code>. Interactive documentation is available at <code>/api-docs</code> when the API is running.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Method</th><th>Path</th><th>Access</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><span class="method GET">GET</span></td><td><code>/health</code></td><td>public</td><td>Health check</td></tr>
+            <tr><td><span class="method POST">POST</span></td><td><code>/auth/register</code></td><td>public</td><td>Register a customer account</td></tr>
+            <tr><td><span class="method POST">POST</span></td><td><code>/auth/login</code></td><td>public</td><td>Log in and receive a JWT</td></tr>
+            <tr><td><span class="method GET">GET</span></td><td><code>/auth/me</code></td><td>authenticated</td><td>Current user profile</td></tr>
+            <tr><td><span class="method GET">GET</span></td><td><code>/products</code></td><td>public</td><td>List products (<code>?category=</code>, <code>?search=</code>)</td></tr>
+            <tr><td><span class="method GET">GET</span></td><td><code>/products/:id</code></td><td>public</td><td>Get one product</td></tr>
+            <tr><td><span class="method POST">POST</span></td><td><code>/products</code></td><td>admin</td><td>Create a product</td></tr>
+            <tr><td><span class="method PUT">PUT</span></td><td><code>/products/:id</code></td><td>admin</td><td>Update a product</td></tr>
+            <tr><td><span class="method DELETE">DELETE</span></td><td><code>/products/:id</code></td><td>admin</td><td>Delete a product</td></tr>
+            <tr><td><span class="method POST">POST</span></td><td><code>/orders</code></td><td>authenticated</td><td>Place an order</td></tr>
+            <tr><td><span class="method GET">GET</span></td><td><code>/orders</code></td><td>authenticated</td><td>Own orders (admins see all)</td></tr>
+            <tr><td><span class="method GET">GET</span></td><td><code>/orders/:id</code></td><td>owner or admin</td><td>Get one order</td></tr>
+            <tr><td><span class="method PUT">PUT</span></td><td><code>/orders/:id/status</code></td><td>owner or admin</td><td>Change status (customers may only cancel)</td></tr>
+            <tr><td><span class="method DELETE">DELETE</span></td><td><code>/orders/:id</code></td><td>owner or admin</td><td>Delete a pending or cancelled order</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Request examples</h2>
+      <p>Log in:</p>
+<pre>curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"jane@example.com","password":"Secret123!"}'</pre>
+      <p>Place an order:</p>
+<pre>curl -X POST http://localhost:3000/api/orders \
+  -H "Authorization: Bearer &lt;token&gt;" \
+  -H "Content-Type: application/json" \
+  -d '{"items":[{"productId":1,"quantity":2}]}'</pre>
+      <p>Validation error response:</p>
+<pre>{
+  "error": {
+    "status": 422,
+    "message": "Validation failed",
+    "details": [{ "field": "price", "message": "Price is required and must be a number greater than or equal to 0" }]
+  }
+}</pre>
+    </section>
+
+    <section id="run">
+      <h2>How to run</h2>
+      <ol>
+        <li>Install Node.js 22.13 or newer.</li>
+        <li>Clone the repository and run <code>npm install</code>.</li>
+        <li>Copy <code>.env.example</code> to <code>.env</code> and set <code>JWT_SECRET</code>.</li>
+        <li>Start the API with <code>npm start</code> and open <code>http://localhost:3000/api-docs</code>.</li>
+        <li>Run the tests with <code>npm test</code>.</li>
+        <li>Or run it in a container: <code>docker build -t cloud-ecommerce-api .</code> then <code>docker run -p 3000:3000 -e JWT_SECRET=secret cloud-ecommerce-api</code>.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    Cloud E-commerce REST API &middot; Introduction to Cloud Technologies &middot; Hosted on Amazon S3 static website hosting
+  </footer>
+</body>
+</html>

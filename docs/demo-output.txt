@@ -1,0 +1,355 @@
+﻿
+>>> GET /health
+<<< HTTP 200
+{
+  "status": "ok",
+  "uptime": 6.3648151,
+  "timestamp": "2026-12-09T17:34:29.973Z"
+}
+
+>>> POST /auth/register
+    body: {"name":"Jane Doe","email":"jane1796837669930@example.com","password":"Secret123!"}
+<<< HTTP 201
+{
+  "data": {
+    "id": 2,
+    "name": "Jane Doe",
+    "email": "jane1796837669930@example.com",
+    "role": "customer",
+    "createdAt": "2026-12-09 17:34:30"
+  }
+}
+
+>>> POST /auth/register
+    body: {"name":"J","email":"not-an-email","password":"123"}
+<<< HTTP 422
+{
+  "error": {
+    "status": 422,
+    "message": "Validation failed",
+    "details": [
+      {
+        "field": "name",
+        "message": "Name is required and must be at least 2 characters long"
+      },
+      {
+        "field": "email",
+        "message": "A valid email address is required"
+      },
+      {
+        "field": "password",
+        "message": "Password is required and must be at least 8 characters long"
+      }
+    ]
+  }
+}
+
+>>> POST /auth/login
+    body: {"email":"jane1796837669930@example.com","password":"Secret123!"}
+<<< HTTP 200
+{
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiIsInR5...",
+    "user": {
+      "id": 2,
+      "name": "Jane Doe",
+      "email": "jane1796837669930@example.com",
+      "role": "customer",
+      "createdAt": "2026-12-09 17:34:30"
+    }
+  }
+}
+
+>>> POST /auth/login
+    body: {"email":"jane1796837669930@example.com","password":"WrongPassword"}
+<<< HTTP 401
+{
+  "error": {
+    "status": 401,
+    "message": "Invalid email or password"
+  }
+}
+
+>>> POST /auth/login
+    body: {"email":"admin@shop.local","password":"ChangeMe123!"}
+<<< HTTP 200
+{
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiIsInR5...",
+    "user": {
+      "id": 1,
+      "name": "Administrator",
+      "email": "admin@shop.local",
+      "role": "admin",
+      "createdAt": "2026-12-09 17:34:23"
+    }
+  }
+}
+
+>>> GET /auth/me   [Authorization: Bearer <token>]
+<<< HTTP 200
+{
+  "data": {
+    "id": 2,
+    "name": "Jane Doe",
+    "email": "jane1796837669930@example.com",
+    "role": "customer",
+    "createdAt": "2026-12-09 17:34:30"
+  }
+}
+
+>>> GET /products?category=books
+<<< HTTP 200
+{
+  "data": [
+    {
+      "id": 5,
+      "name": "Cloud Computing Basics",
+      "description": "Introductory book on cloud technologies",
+      "price": 29.99,
+      "stock": 30,
+      "category": "books",
+      "createdAt": "2026-12-09 17:34:23",
+      "updatedAt": "2026-12-09 17:34:23"
+    }
+  ],
+  "count": 1
+}
+
+>>> GET /products/9999
+<<< HTTP 404
+{
+  "error": {
+    "status": 404,
+    "message": "Product with id 9999 not found"
+  }
+}
+
+>>> GET /products/abc
+<<< HTTP 400
+{
+  "error": {
+    "status": 400,
+    "message": "Path parameter \"id\" must be a positive integer"
+  }
+}
+
+>>> POST /products
+    body: {"name":"Laptop Stand","description":"Adjustable aluminium stand","price":34.9,"stock":20,"category":"electronics"}
+<<< HTTP 401
+{
+  "error": {
+    "status": 401,
+    "message": "Missing or malformed Authorization header. Use: Bearer <token>"
+  }
+}
+
+>>> POST /products   [Authorization: Bearer <token>]
+    body: {"name":"Laptop Stand","description":"Adjustable aluminium stand","price":34.9,"stock":20,"category":"electronics"}
+<<< HTTP 403
+{
+  "error": {
+    "status": 403,
+    "message": "This action requires the \"admin\" role"
+  }
+}
+
+>>> POST /products   [Authorization: Bearer <token>]
+    body: {"name":"Laptop Stand","description":"Adjustable aluminium stand","price":34.9,"stock":20,"category":"electronics"}
+<<< HTTP 201
+{
+  "data": {
+    "id": 6,
+    "name": "Laptop Stand",
+    "description": "Adjustable aluminium stand",
+    "price": 34.9,
+    "stock": 20,
+    "category": "electronics",
+    "createdAt": "2026-12-09 17:34:30",
+    "updatedAt": "2026-12-09 17:34:30"
+  }
+}
+
+>>> PUT /products/6   [Authorization: Bearer <token>]
+    body: {"name":"Laptop Stand Pro","description":"Adjustable aluminium stand","price":39.9,"stock":15,"category":"electronics"}
+<<< HTTP 200
+{
+  "data": {
+    "id": 6,
+    "name": "Laptop Stand Pro",
+    "description": "Adjustable aluminium stand",
+    "price": 39.9,
+    "stock": 15,
+    "category": "electronics",
+    "createdAt": "2026-12-09 17:34:30",
+    "updatedAt": "2026-12-09 17:34:30"
+  }
+}
+
+>>> POST /products   [Authorization: Bearer <token>]
+    body: {"name":"","price":-5,"stock":1.5}
+<<< HTTP 422
+{
+  "error": {
+    "status": 422,
+    "message": "Validation failed",
+    "details": [
+      {
+        "field": "name",
+        "message": "Name is required and must be at most 120 characters long"
+      },
+      {
+        "field": "price",
+        "message": "Price is required and must be a number greater than or equal to 0"
+      },
+      {
+        "field": "stock",
+        "message": "Stock is required and must be an integer greater than or equal to 0"
+      }
+    ]
+  }
+}
+
+>>> DELETE /products/6   [Authorization: Bearer <token>]
+<<< HTTP 204
+
+>>> GET /orders
+<<< HTTP 401
+{
+  "error": {
+    "status": 401,
+    "message": "Missing or malformed Authorization header. Use: Bearer <token>"
+  }
+}
+
+>>> POST /orders   [Authorization: Bearer <token>]
+    body: {"items":[{"productId":1,"quantity":2},{"productId":4,"quantity":1}]}
+<<< HTTP 201
+{
+  "data": {
+    "id": 1,
+    "userId": 2,
+    "status": "pending",
+    "total": 64.98,
+    "createdAt": "2026-12-09 17:34:30",
+    "updatedAt": "2026-12-09 17:34:30",
+    "items": [
+      {
+        "productId": 1,
+        "productName": "Wireless Mouse",
+        "quantity": 2,
+        "unitPrice": 24.99
+      },
+      {
+        "productId": 4,
+        "productName": "Cotton T-Shirt",
+        "quantity": 1,
+        "unitPrice": 15
+      }
+    ]
+  }
+}
+
+>>> POST /orders   [Authorization: Bearer <token>]
+    body: {"items":[{"productId":2,"quantity":1000}]}
+<<< HTTP 422
+{
+  "error": {
+    "status": 422,
+    "message": "Insufficient stock",
+    "details": [
+      {
+        "field": "items",
+        "message": "Only 25 item(s) of \"Mechanical Keyboard\" left in stock"
+      }
+    ]
+  }
+}
+
+>>> PUT /orders/1/status   [Authorization: Bearer <token>]
+    body: {"status":"paid"}
+<<< HTTP 403
+{
+  "error": {
+    "status": 403,
+    "message": "Customers can only cancel their orders"
+  }
+}
+
+>>> PUT /orders/1/status   [Authorization: Bearer <token>]
+    body: {"status":"paid"}
+<<< HTTP 200
+{
+  "data": {
+    "id": 1,
+    "userId": 2,
+    "status": "paid",
+    "total": 64.98,
+    "createdAt": "2026-12-09 17:34:30",
+    "updatedAt": "2026-12-09 17:34:30",
+    "items": [
+      {
+        "productId": 1,
+        "productName": "Wireless Mouse",
+        "quantity": 2,
+        "unitPrice": 24.99
+      },
+      {
+        "productId": 4,
+        "productName": "Cotton T-Shirt",
+        "quantity": 1,
+        "unitPrice": 15
+      }
+    ]
+  }
+}
+
+>>> PUT /orders/1/status   [Authorization: Bearer <token>]
+    body: {"status":"pending"}
+<<< HTTP 422
+{
+  "error": {
+    "status": 422,
+    "message": "Cannot change order status from \"paid\" to \"pending\""
+  }
+}
+
+>>> GET /orders   [Authorization: Bearer <token>]
+<<< HTTP 200
+{
+  "data": [
+    {
+      "id": 1,
+      "userId": 2,
+      "status": "paid",
+      "total": 64.98,
+      "createdAt": "2026-12-09 17:34:30",
+      "updatedAt": "2026-12-09 17:34:30",
+      "items": [
+        {
+          "productId": 1,
+          "productName": "Wireless Mouse",
+          "quantity": 2,
+          "unitPrice": 24.99
+        },
+        {
+          "productId": 4,
+          "productName": "Cotton T-Shirt",
+          "quantity": 1,
+          "unitPrice": 15
+        }
+      ]
+    }
+  ],
+  "count": 1
+}
+
+>>> POST /auth/login
+    body: {"email":
+<<< HTTP 400
+{
+  "error": {
+    "status": 400,
+    "message": "Malformed JSON in request body"
+  }
+}
