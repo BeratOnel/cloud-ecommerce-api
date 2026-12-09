@@ -187,3 +187,5 @@ Every error uses the same JSON structure:
 ## Static website
 
 The `site/` folder contains the project page hosted on AWS S3 static website hosting. It describes the project, lists the endpoints and links to this repository.
+
+Live website: http://cloud-ecommerce-api-site-2026.s3-website.eu-north-1.amazonaws.com
